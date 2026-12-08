@@ -86,6 +86,15 @@ export default function CouponsPage() {
     });
   };
 
+  // Filter active vs expired for the ACTIVE tab
+  const displayedCoupons = useMemo(() => {
+    const all = couponsQuery.data ?? [];
+    if (activeTab === "TRASH") return all;
+
+    const now = new Date();
+    return all.filter(c => !c.deletedAt && (!c.expiresAt || new Date(c.expiresAt) >= now));
+  }, [couponsQuery.data, activeTab]);
+
   if (!restaurantId) {
     return (
       <div className="max-w-6xl mx-auto flex flex-col items-center text-center gap-3 py-16">
@@ -94,15 +103,6 @@ export default function CouponsPage() {
       </div>
     );
   }
-
-  // Filter active vs expired for the ACTIVE tab
-  const displayedCoupons = useMemo(() => {
-    const all = couponsQuery.data ?? [];
-    if (activeTab === "TRASH") return all;
-    
-    const now = new Date();
-    return all.filter(c => !c.deletedAt && (!c.expiresAt || new Date(c.expiresAt) >= now));
-  }, [couponsQuery.data, activeTab]);
 
   return (
     <div className="max-w-7xl">
